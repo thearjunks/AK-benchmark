@@ -9,7 +9,7 @@ assert.deepEqual(automationAuditPlan(true), [
   { domain: 'ooredoo.com.kw', provider: 'pagespeed', fallback: 'lighthouse' },
   { domain: 'stc.com.sa', provider: 'pagespeed', fallback: 'lighthouse' },
   { domain: 'stc.com.bh', provider: 'pagespeed', fallback: 'lighthouse' },
-  { domain: 'virgin.com', provider: 'pagespeed', fallback: 'lighthouse' },
+  { domain: 'virginmobile.com.kw', provider: 'pagespeed', fallback: 'lighthouse' },
   { domain: 'kw.zain.com', provider: 'pagespeed', fallback: 'lighthouse' }
 ])
 assert.deepEqual(automationAuditPlan(false).at(-1), { domain: 'kw.zain.com', provider: 'pagespeed', fallback: 'lighthouse' })

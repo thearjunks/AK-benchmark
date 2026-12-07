@@ -865,6 +865,16 @@ function emailReportPlugin(config) {
 
 const REPORTING_SCHEDULE_VERSION = 4
 
+export function shouldCatchUpDailyReport(settings, state, now = Date.now()) {
+  if (settings.enabled === false) return false
+  const [hour, minute] = /^([01]\d|2[0-3]):([0-5]\d)$/.test(settings.time) ? settings.time.split(':').map(Number) : [10, 0]
+  const local = new Date(now + 3 * 60 * 60 * 1000)
+  const due = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), hour - 3, minute)
+  const attempted = Date.parse(state.lastAttemptAt || '')
+  // One attempt per Kuwait calendar day; never manufacture missed historical scores.
+  return now >= due && (!Number.isFinite(attempted) || attempted < due)
+}
+
 function nextKuwaitRun(time = '10:00', now = Date.now()) {
   const [hour, minute] = /^([01]\d|2[0-3]):([0-5]\d)$/.test(time) ? time.split(':').map(Number) : [10, 0]
   const kuwaitNow = new Date(now + 3 * 60 * 60 * 1000)
@@ -1427,11 +1437,19 @@ function automationPlugin(apiKey, emailConfig, deploymentConfig = {}) {
     initialized = true
     initializationError = null
     scheduleNextRun()
-    if (resumeInterruptedRun) runAutomation('recovery').catch(() => {})
+    if (isHostedRuntime && shouldCatchUpDailyReport(settings, state)) {
+      console.info('Recovering missed daily benchmark schedule after startup.')
+      runAutomation('scheduled').catch(error => console.error('Daily catch-up failed:', error.message))
+    } else if (resumeInterruptedRun) runAutomation('recovery').catch(() => {})
   }
 
   function scheduleNextRun() {
     if (timer) clearTimeout(timer)
+    if (settings.enabled === false) {
+      state.nextRunAt = null
+      persistState().catch(() => {})
+      return
+    }
     const nextRunAt = nextKuwaitRun(settings.time)
     state.nextRunAt = nextRunAt
     state.nextHistoryEmailAt = nextSundayHistoryRun(settings.time)

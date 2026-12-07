@@ -5,10 +5,16 @@ import {
   isKuwaitSunday,
   nextSundayHistoryRun,
   previousKuwaitDateKeys,
-  shouldSendSundayHistory
+  shouldSendSundayHistory,
+  shouldCatchUpDailyReport
 } from '../vite.config.js'
 
 const monday = '2026-09-07T07:20:00.000Z'
+const afterDue = Date.parse('2026-12-07T07:44:00Z')
+assert.equal(shouldCatchUpDailyReport({ time: '10:00' }, { lastAttemptAt: '2026-11-28T07:00:00Z' }, afterDue), true)
+assert.equal(shouldCatchUpDailyReport({ time: '10:00' }, { lastAttemptAt: '2026-12-07T07:00:00Z' }, afterDue), false)
+assert.equal(shouldCatchUpDailyReport({ time: '10:00' }, {}, Date.parse('2026-12-07T06:59:59Z')), false)
+assert.equal(shouldCatchUpDailyReport({ enabled: false, time: '10:00' }, {}, afterDue), false)
 assert.equal(isKuwaitSunday(monday), false)
 assert.equal(isKuwaitSunday('2026-09-06T07:20:00.000Z'), true)
 assert.equal(shouldSendSundayHistory('scheduled', '2026-09-06T07:20:00.000Z', null), true)

@@ -23,7 +23,7 @@ const server = await preview({
 
 // Identify this runtime release during post-deployment health verification.
 server.httpServer?.prependListener('request', (_req, res) => {
-  res.setHeader('X-Benchmark-Release', 'audit-recovery-2026-09-06')
+  res.setHeader('X-Benchmark-Release', 'security-schedule-2026-12-07')
 })
 
 server.httpServer?.once('listening', () => {
